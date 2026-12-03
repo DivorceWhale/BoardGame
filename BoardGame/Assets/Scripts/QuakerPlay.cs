@@ -475,7 +475,11 @@ public partial class QuakerPlay : MonoBehaviour
             bool event20 = RuleCheck.EventNumber(s) == 20;
             machine.TowerFell();
             // Leave the fallen tower in view until the players move on to the next game.
-            if (!machine.MatchOver) ShowGameOver(game, new List<int>(machine.LastLosers), pointsBefore, event20, false);
+            if (!machine.MatchOver)
+            {
+                if (sprint1) yield return LoserBanner(game, machine.LastLosers, false);   // Sprint 1, backlog item 2
+                ShowGameOver(game, new List<int>(machine.LastLosers), pointsBefore, event20, false);
+            }
         }
         else
         {
@@ -504,7 +508,11 @@ public partial class QuakerPlay : MonoBehaviour
                 int[] pointsBefore = new int[s.players.Count];
                 for (int i = 0; i < pointsBefore.Length; i++) pointsBefore[i] = s.players[i].matchPoints;
                 machine.StruckOut(struckOut);
-                if (!machine.MatchOver) ShowGameOver(game, new List<int>(machine.LastLosers), pointsBefore, false, true);
+                if (!machine.MatchOver)
+                {
+                    if (sprint1) yield return LoserBanner(game, machine.LastLosers, true);
+                    ShowGameOver(game, new List<int>(machine.LastLosers), pointsBefore, false, true);
+                }
             }
             else if (roundCheck) machine.TowerStands();
         }
@@ -529,6 +537,20 @@ public partial class QuakerPlay : MonoBehaviour
         g.transform.position += new Vector3(spot.x - b.center.x, tableTop - b.min.y, spot.z - b.center.z);
         g.name = "Set aside: " + g.name;
         setAside.Add(g);
+    }
+
+    // Sprint 1, backlog item 2: a banner says who lost and why, over the fallen tower, before the game-over box opens.
+    IEnumerator LoserBanner(int game, List<int> losers, bool struckOut)
+    {
+        if (losers == null || losers.Count == 0) yield break;
+        List<string> names = new List<string>();
+        foreach (int i in losers) names.Add(s.players[i].name);
+        string who = string.Join(" and ", names.ToArray());
+        QueueBanner(who + (losers.Count == 1 ? " loses" : " lose") + " game " + game,
+            (struckOut ? "Three strikes: three of their blocks fell off while placing. " : "The tower collapsed and they placed the most recent block. ")
+            + "Everyone else scores " + B.pointsPerGameWin + (B.pointsPerGameWin == 1 ? " point." : " points."),
+            PlayerColor(losers[0]));
+        yield return new WaitForSeconds(2.3f);
     }
 
     void ShowGameOver(int game, List<int> losers, int[] pointsBefore, bool event20, bool struckOut)
@@ -1318,6 +1340,9 @@ public partial class QuakerPlay : MonoBehaviour
         lines.Add("");
         lines.Add("<size=80%>Blocks on the tower: " + placed.Count + (setAside.Count > 0 ? "   Set aside: " + setAside.Count : "") + "   Block deck: " + s.blockDeck.TotalAvailable + "   Event deck: " + s.eventDeck.TotalAvailable + "</size>");
         if (s.lastPlacer >= 0) lines.Add("<size=80%>Most recent block: " + s.players[s.lastPlacer].name + "</size>");
+        if (sprint1)   // Sprint 1, backlog item 2: the tie rule where everyone can see it
+            lines.Add("<size=80%><color=#ffd94d>First to " + rules.pointsToWinMatch + " points wins. Tied at " + rules.pointsToWinMatch
+                + ": shared win.</color></size>");
         return string.Join("\n", lines.ToArray());
     }
 
@@ -1475,8 +1500,19 @@ public partial class QuakerPlay : MonoBehaviour
     {
         if (rulesHeading == null || rulesBody == null) return;
         List<KeyValuePair<string, string>> sections = RuleSections();
+        // A rules file with more "## " categories than the saved Help panel has tabs gets the extra tabs here, one step
+        // below the last (the Sprint-1 rules add "Ties").
+        while (sections.Count > rulesTabs.Count && rulesTabs.Count >= 2)
+        {
+            Button last = rulesTabs[rulesTabs.Count - 1];
+            RectTransform a = (RectTransform)rulesTabs[rulesTabs.Count - 2].transform, b = (RectTransform)last.transform;
+            Button extra = Instantiate(last, last.transform.parent);
+            extra.onClick.RemoveAllListeners();
+            ((RectTransform)extra.transform).anchoredPosition = b.anchoredPosition + (b.anchoredPosition - a.anchoredPosition);
+            rulesTabs.Add(extra);
+        }
         if (sections.Count != rulesTabs.Count)
-            Debug.LogWarning("[Quaker] Rules_v2.txt has " + sections.Count + " categories but the Help menu has " + rulesTabs.Count
+            Debug.LogWarning("[Quaker] " + (rulesText != null ? rulesText.name : "The rules file") + " has " + sections.Count + " categories but the Help menu has " + rulesTabs.Count
                 + " tabs. Run QUAKER > Play > Rebuild Scene Objects.");
         System.Action<int> select = i =>
         {

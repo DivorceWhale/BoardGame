@@ -43,19 +43,22 @@ Until then the game goes on. Blocks that fall off are set aside, and they count 
 
 <b>Strikes:</b> if the block you are placing falls off the tower and the tower still stands, you take a strike. Blocks that fall during the shake are not strikes. With <b>3 strikes you lose</b> that game, and everyone else scores 1 point. Strikes reset every game.
 
-<b>First to 3 points wins the match.</b> If several players reach 3 at the same time, they share the win.
+<b>First to 3 points wins the match.</b> Ties are under <b>Ties</b>.
+
+## Ties
+<b>Several players reach 3 points at once?</b> They share the match win. The Turn order panel says so during the game.
+
+<b>Who loses a game?</b> Only one player: whoever placed the most recent block when the tower collapsed, or the player who struck out. A banner names them before the game result appears, and everyone else scores 1 point.
+
+<b>Who placed last?</b> Whoever put the most recent block on the tower, counting earlier rounds. If nobody placed this round (cards 4 and 18) and the tower collapses in the shake, the player who placed the last block before that loses.
 
 ## Edge Cases
 <b>Can't place?</b> If none of your block style is left in the supply, or no space on the tower fits your block (including where the event card allows), you skip your placement this round and discard the card. A <b>Placement skipped</b> banner shows who skipped and why. Cards 4 and 18 still tell everyone to skip.
 
 <b>Some blocks fell, but not half?</b> The tower is still standing and the game goes on. Blocks that fell off the base are set aside until the game ends. They don't go back on the tower or into the supply, and they still count toward the collapse.
 
-<b>Who placed last?</b> Whoever put the most recent block on the tower, counting earlier rounds. If nobody placed this round (cards 4 and 18) and the tower collapses in the shake, the player who placed the last block before that loses.
-
 <b>Out of block cards?</b> Block cards are never reshuffled during a game. When there are fewer block cards than players, nobody flips an event card, draws or places. Each round is just the shake, and each shake is stronger than the last, until the tower collapses. The first player still moves clockwise every round.
 
 <b>Out of event cards?</b> The used event cards are shuffled into a new deck.
-
-<b>Several players reach 3 points at once?</b> They share the match win.
 
 <b>Event card or rules?</b> If an event card disagrees with the rules, the card wins for that round.

@@ -204,7 +204,9 @@ public partial class QuakerPlay
         while (!machine.MatchOver && rounds < t.maxRounds)
         {
             yield return null;
-            if (!gameOverPanel.activeSelf && !machine.MatchOver)
+            // Points before the game ends: not while the tower is settling, because the points are awarded during the
+            // settle (and Sprint-1 shows the loser banner before the game-over box opens).
+            if (!busy && !gameOverPanel.activeSelf && !machine.MatchOver)
                 for (int i = 0; i < s.players.Count; i++) pointsBefore[i] = s.players[i].matchPoints;
             if (busy || shaking) continue;
             if (machine.MatchOver) break;

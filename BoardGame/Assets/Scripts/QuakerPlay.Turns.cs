@@ -40,6 +40,7 @@ public partial class QuakerPlay
     CardData bannerEvent;          // the last event card announced
     string coffeeKey = "";         // the round Coffee Break's "nobody places" banner was shown for
     string shakeOnlyKey = "";      // the shake-only round whose banner was shown
+    int deadSkipsShown;            // Sprint 1: dead-card skips that already had their banner
     static readonly Color EventGold = new Color(1f, 0.82f, 0.35f);
     float bannerShownAt = -10f;
     const float BannerSeconds = 2f;
@@ -243,6 +244,7 @@ public partial class QuakerPlay
         bannerEvent = null;
         coffeeKey = "";
         shakeOnlyKey = "";
+        deadSkipsShown = 0;
         readyConfirmed = "";
     }
 
@@ -299,6 +301,13 @@ public partial class QuakerPlay
                     QueueBanner("Coffee Break", (coffeeDrawn > 0 ? "Everyone drew and discarded a block card. " : "") + "Nobody places this round. On to the shake.", EventGold);
                     coffeeDrawn = 0;
                 }
+            }
+            // Sprint 1, backlog item 1: a dead card is skipped (R-26), and everyone sees who skipped and why.
+            if (sprint1 && machine.DeadCardSkips != deadSkipsShown)
+            {
+                deadSkipsShown = machine.DeadCardSkips;
+                int who0 = machine.LastDeadCardSkipPlayer;
+                QueueBanner("Placement skipped", machine.LastDeadCardSkip + ", so " + s.players[who0].name + " skips this turn.", PlayerColor(who0));
             }
             // R-19: a shake-only round has no event card, so say why nobody flips one.
             if (s.deckShort && s.eventCard == null && (s.phase == TurnPhase.Shake || s.phase == TurnPhase.CollapseCheck))
@@ -576,6 +585,10 @@ public partial class QuakerPlay
         {
             QueueBanner(dead.title + " fits nowhere", p.name + " discards it and draws " + (p.heldBlock != null ? ABlock(p.heldBlock) : "nothing"), PlayerColor(p.index));
             revealPlayer = p.index; revealUntil = Time.time + RevealSeconds;
+        }
+        else if (sprint1)
+        {
+            machine.SkipPlacement(p, "R-26, no space on the tower fits it.", true);   // the "Placement skipped" banner follows
         }
         else
         {

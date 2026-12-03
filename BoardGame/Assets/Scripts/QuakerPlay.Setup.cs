@@ -144,6 +144,7 @@ public partial class QuakerPlay
     {
         machine = new TurnStateMachine(blockDeck, eventDeck, rules, playerCount);
         machine.SecretCardAllowed = !gameTestRunning;   // the full-game tests keep their seeded games
+        machine.RedrawDeadCards = !sprint1;              // Sprint 1, backlog item 1: a dead card is skipped, not redrawn
         machine.Log += Add;
         machine.BeforeNewGameShuffle += SeedGame;
         s = machine.State;

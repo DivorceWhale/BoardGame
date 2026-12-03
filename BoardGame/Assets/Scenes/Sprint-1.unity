@@ -9441,7 +9441,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f6b9e052e17a4582a4c11823398c2199, type: 2}
   - {fileID: 11400000, guid: c024d7bef50a49c29a8172b808045f89, type: 2}
   cardPrefab: {fileID: 6083226173061355502, guid: 5ff75add7eeaee748aa90c6d35e8b72d, type: 3}
-  rulesText: {fileID: 4900000, guid: 5c911c07d829da340b1abd17c150746d, type: 3}
+  rulesText: {fileID: 4900000, guid: 026e46d3f6d38a84b95ae017d7641f2a, type: 3}
   roundedSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
   sprint1: 1
   balance: {fileID: 11400000, guid: c6e71de25d273804ab71f1707343ad87, type: 2}

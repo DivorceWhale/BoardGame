@@ -624,8 +624,12 @@ public class TurnStateMachine
     readonly Dictionary<int, int> deadRedraws = new Dictionary<int, int>();
     public string LastDeadRedraw { get; private set; }   // "Z-Block -> L-Block", for the UI banner
 
+    // Build 9: true (discard and redraw). Sprint 1 (backlog item 1): false, so a dead card is skipped as the rulebook says.
+    public bool RedrawDeadCards = true;
+
     public bool RedrawDeadCard(PlayerState p, string why)
     {
+        if (!RedrawDeadCards) return false;
         if (MatchOver || p == null || p.heldBlock == null || State.phase != TurnPhase.Place) return false;
         int ev = RuleCheck.EventNumber(State);
         if (ev == 4 || ev == 18) return false;   // Coffee Break and Gas Line Scare: everyone skips, whatever card they hold
@@ -646,8 +650,20 @@ public class TurnStateMachine
         return true;
     }
 
-    public void SkipPlacement(PlayerState p, string why)
+    // Dead-card skips (R-26), counted so the Play scene can show a banner for each one.
+    public int DeadCardSkips { get; private set; }
+    public string LastDeadCardSkip { get; private set; }   // "Jared's Z-Block can't be placed: no space on the tower fits it"
+    public int LastDeadCardSkipPlayer { get; private set; }
+
+    public void SkipPlacement(PlayerState p, string why, bool deadCard = false)
     {
+        if (deadCard)
+        {
+            DeadCardSkips++;
+            LastDeadCardSkipPlayer = p.index;
+            LastDeadCardSkip = (p.heldBlock != null ? p.name + "\u2019s " + p.heldBlock.title + " can\u2019t be placed: " : p.name + ": ")
+                + (string.IsNullOrEmpty(why) ? "it fits nowhere" : why.Replace("R-26, ", "").TrimEnd('.'));
+        }
         p.skippedThisRound = true;
         if (p.heldBlock != null) State.blockDeck.Discard(p.heldBlock);
         if (p.extraOption != null) State.blockDeck.Discard(p.extraOption);
@@ -764,7 +780,8 @@ public class TurnStateMachine
                     {
                         // R-26: a card that can't be placed is discarded and redrawn; skip only if that's impossible.
                         if (RedrawDeadCard(builder, WhyNoPlacement(builder))) continue;
-                        SkipPlacement(builder, WhyNoPlacement(builder));
+                        int evNow = RuleCheck.EventNumber(s);
+                        SkipPlacement(builder, (RedrawDeadCards ? "" : "R-26, ") + WhyNoPlacement(builder), evNow != 4 && evNow != 18);
                         continue;
                     }
                     return;

@@ -720,6 +720,7 @@ public partial class QuakerPlay : MonoBehaviour
     void Update()
     {
         UpdateCamera();
+        if (sprint1) UpdateTowerPanel();   // Sprint 1, backlog items 13 and 14 (QuakerPlay.Sprint1.cs)
         bool waitingForReady = UpdateTurnUI();   // events 3 and 14: the player clicks Ready first
         if (revealPlayer >= 0 && Time.time >= revealUntil) { revealPlayer = -1; Refresh(); }   // the drawn card has been seen
         if (machine == null || machine.MatchOver || setupPanel.activeSelf || gameOverPanel.activeSelf)

@@ -3880,11 +3880,12 @@ MonoBehaviour:
   gameTestRunning: 0
   gameTestReport: 
   newSeedEachGame: 0
+  scenarios: []
   shakeTestTimeScale: 4
   shakeTestRunning: 0
   shakeTestReport: 
   menuScene: 1
-  gameSceneName: Build-9
+  gameSceneName: Sprint-1
   menuSceneName: Menu
   menuOrbitSpeed: 7
   menuDemoBlocks: 16
@@ -3943,6 +3944,7 @@ MonoBehaviour:
   cardPrefab: {fileID: 6083226173061355502, guid: 5ff75add7eeaee748aa90c6d35e8b72d, type: 3}
   rulesText: {fileID: 4900000, guid: 5c911c07d829da340b1abd17c150746d, type: 3}
   roundedSprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  sprint1: 0
   balance: {fileID: 11400000, guid: c6e71de25d273804ab71f1707343ad87, type: 2}
   shakeBoard: {fileID: 310779667}
   towerBaseModel: {fileID: 499245285}

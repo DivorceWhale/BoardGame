@@ -26,6 +26,12 @@ public partial class QuakerPlay : MonoBehaviour
     public TextAsset rulesText;      // Art/Rules_v2.txt: one category per "## Heading"
     public Sprite roundedSprite;     // the built-in UISprite, like the Build 6 buttons
 
+    [Header("Sprint 1 (Product Backlog items 1, 2, 10, 11, 13 and 14)")]
+    [Tooltip("On in the Sprint-1 scene: dead cards are skipped with a banner, ties and losers are shown on screen, the cards are "
+        + "readable while placing, the shake-only banner shows its round and strength, and a panel shows the tower's height and "
+        + "how close it is to collapsing. Off in Build-9, which keeps playing the way it was tagged.")]
+    public bool sprint1;
+
     [Header("Balance (Build 8): every shared balance number is on this asset")]
     [Tooltip("Assets/Resources/QuakerBalance.asset. Edit values there, not in code.")]
     public BalanceConfig balance;

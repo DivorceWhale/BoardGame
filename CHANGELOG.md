@@ -4,6 +4,16 @@ Balance changes made at the table, mirrored in the Unity build. Shared balance n
 `BoardGame/Assets/Resources/QuakerBalance.asset` (Build 8). Change them in the Inspector, not in code,
 and only after the table has changed them. This file should agree with the Index Cards Padlet changelog.
 
+## Digital Prototype Sprint 1 (2026-12-02)
+
+### Backlog item 12: collapse minimum and shake strength confirmed
+
+- **Date:** 2026-12-02
+- **Values:** `collapseMinBlocks` = **2** and `shakeStrength` = **0.6**, both on `QuakerBalance.asset`.
+- **Before:** both were listed under "Not decided at the table yet" in Build 8 below.
+- **After:** the team confirmed both values at the table. No number changed in the build; they are now agreed,
+  not provisional.
+
 ## Build 8: balance surgery and playtest 2 (week of 2026-11-02)
 
 ### Playtest 2: what the testers said
@@ -72,7 +82,7 @@ of the tower that came down (`collapseShare` = 0.5) and a minimum number of bloc
 so one block tipping off a two-block tower isn't a collapse. The minimum is on the asset for the table to
 confirm at the next playtest.
 
-### Not decided at the table yet (raise at the next playtest)
+### Not decided at the table yet (raise at the next playtest; both confirmed in Sprint 1, see above)
 
 - `collapseMinBlocks` = **2** (see above).
 - `shakeStrength` = **0.6.** Tuned in the build; the physical shake board needs a setting the table agrees on.

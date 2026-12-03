@@ -1234,6 +1234,7 @@ public partial class QuakerPlay : MonoBehaviour
             : "Current Event\n<size=75%>none yet</size>";
         drawEventButton.interactable = !busy && who >= 0 && s.phase == TurnPhase.Event
             && LegalMoves.IsLegal(s, new GameAction { type = ActionType.DrawEventCard, player = who });
+        if (sprint1) ReadableEvent();   // Sprint 1, backlog item 10
 
         // Block panel: right after a draw, the card that player just drew (for RevealSeconds, even if the draw moved
         // the round on to placing). Otherwise it follows the acting player: their card while they place, and empty
@@ -1259,6 +1260,42 @@ public partial class QuakerPlay : MonoBehaviour
         bool canDraw = !busy && who >= 0 && LegalMoves.IsLegal(s, new GameAction { type = ActionType.DrawBlockCard, player = who });
         drawBlockButton.interactable = canDraw;
         drawBlockButton.GetComponentInChildren<TMP_Text>().text = canDraw ? "Draw Block\n<size=70%>" + s.players[who].name + "</size>" : "Draw Block";
+    }
+
+    // Sprint 1, backlog item 10: the event card has to be readable while placing. Once the card is face up the Draw
+    // Event button has nothing to do, so its place shows what the card does this round in large type, and the card's
+    // own text grows to fill the card.
+    TMP_Text eventEffectText;
+    void ReadableEvent()
+    {
+        if (drawEventButton == null) return;
+        if (eventEffectText == null)
+        {
+            RectTransform br = (RectTransform)drawEventButton.transform;
+            eventEffectText = B6Text(br.parent, "EventEffect", "", 21, FontStyles.Normal, TextAlignmentOptions.Center, new Color(1f, 0.9f, 0.6f));
+            RectTransform er = eventEffectText.rectTransform;
+            er.anchorMin = br.anchorMin; er.anchorMax = br.anchorMax; er.pivot = new Vector2(0.5f, 0.5f);
+            er.anchoredPosition = br.anchoredPosition + new Vector2(0f, -25f);   // just under the card
+            er.sizeDelta = new Vector2(270f, 80f);
+            eventEffectText.enableAutoSizing = true;
+            eventEffectText.fontSizeMin = 16;
+            eventEffectText.fontSizeMax = 20;
+        }
+        bool faceUp = shownEvent != null && s.phase != TurnPhase.Event && s.phase != TurnPhase.Opening;
+        drawEventButton.gameObject.SetActive(!faceUp);
+        eventEffectText.gameObject.SetActive(faceUp);
+        if (faceUp)
+        {
+            string effect = EventEffect(shownEvent).Trim();
+            if (effect.StartsWith("This round, ")) effect = effect.Substring(12);
+            eventEffectText.text = "<b>This round:</b> " + effect;
+        }
+        if (eventSlot != null && eventSlot.bodyText != null && !eventSlot.bodyText.enableAutoSizing)
+        {
+            eventSlot.bodyText.enableAutoSizing = true;
+            eventSlot.bodyText.fontSizeMin = 22;
+            eventSlot.bodyText.fontSizeMax = 32;
+        }
     }
 
     // Section 7: with fewer block cards than players, rounds are only Event, Shake and Check.

@@ -35,7 +35,7 @@ public partial class QuakerPlay
     string bannerKey = "";
 
     // Banners play one after another, BannerSeconds each, so an event reveal and a turn change never overwrite.
-    struct BannerMsg { public string title, sub; public Color color; }
+    struct BannerMsg { public string title, sub; public Color color; public float seconds; }   // seconds 0 = BannerSeconds
     readonly List<BannerMsg> bannerQueue = new List<BannerMsg>();
     CardData bannerEvent;          // the last event card announced
     string coffeeKey = "";         // the round Coffee Break's "nobody places" banner was shown for
@@ -451,7 +451,7 @@ public partial class QuakerPlay
     void ShowBanners(bool inGame)
     {
         if (turnBanner == null) return;
-        if (bannerQueue.Count > 0 && Time.time - bannerShownAt >= BannerSeconds)
+        if (bannerQueue.Count > 0 && Time.time - bannerShownAt >= BannerHold(bannerQueue[0]))
         {
             bannerQueue.RemoveAt(0);
             bannerShownAt = Time.time;
@@ -465,9 +465,11 @@ public partial class QuakerPlay
         if (bannerName != null) bannerName.color = m.color;
         if (bannerAction != null && bannerAction.text != m.sub) bannerAction.text = m.sub;
         if (changed) FitBanner();
-        float t = Time.time - bannerShownAt;
-        turnBanner.GetComponent<CanvasGroup>().alpha = t < 0.15f ? t / 0.15f : t > BannerSeconds - 0.4f ? Mathf.Max(0f, (BannerSeconds - t) / 0.4f) : 1f;
+        float t = Time.time - bannerShownAt, hold = BannerHold(m);
+        turnBanner.GetComponent<CanvasGroup>().alpha = t < 0.15f ? t / 0.15f : t > hold - 0.4f ? Mathf.Max(0f, (hold - t) / 0.4f) : 1f;
     }
+
+    static float BannerHold(BannerMsg m) { return m.seconds > 0f ? m.seconds : BannerSeconds; }
 
     // Sizes the banner to its text so nothing spills out: the title shrinks to fit one line (down to BannerTitleMin),
     // and the line under it wraps onto up to three lines, shrinking a little if it still needs more room.

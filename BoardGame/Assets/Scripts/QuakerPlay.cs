@@ -164,6 +164,7 @@ public partial class QuakerPlay : MonoBehaviour
         WireStartMenu();
         if (menuScene) ShowStartMenu();   // Menu.unity: the start menu over the self-building tower
         else ShowSetup();                 // Play.unity: straight to player setup
+        if (!menuScene) StartVideoShot();   // Sprint 4 recording scenes only (QuakerPlay.Video.cs)
     }
 
     void OnDestroy()
@@ -546,11 +547,20 @@ public partial class QuakerPlay : MonoBehaviour
         List<string> names = new List<string>();
         foreach (int i in losers) names.Add(s.players[i].name);
         string who = string.Join(" and ", names.ToArray());
+        bool video = IsVideoScene();   // Sprint 4 recording scenes: the loser banner goes first and stays up longer
+        if (video) bannerQueue.Clear();
         QueueBanner(who + (losers.Count == 1 ? " loses" : " lose") + " game " + game,
             (struckOut ? "Three strikes: three of their blocks fell off while placing. " : "The tower collapsed and they placed the most recent block. ")
             + "Everyone else scores " + B.pointsPerGameWin + (B.pointsPerGameWin == 1 ? " point." : " points."),
             PlayerColor(losers[0]));
-        yield return new WaitForSeconds(2.3f);
+        if (video)
+        {
+            BannerMsg m = bannerQueue[bannerQueue.Count - 1];
+            m.seconds = videoLoserBannerSeconds;
+            bannerQueue[bannerQueue.Count - 1] = m;
+            bannerShownAt = Time.time;
+        }
+        yield return new WaitForSeconds(video ? videoLoserBannerSeconds + 0.1f : 2.3f);
     }
 
     void ShowGameOver(int game, List<int> losers, int[] pointsBefore, bool event20, bool struckOut)

@@ -34,6 +34,9 @@ public class CardZoom : MonoBehaviour
 
     public bool IsOpen => overlay != null && overlay.activeSelf;
 
+    // The frame the zoom last closed: an Esc that closed it this frame shouldn't also open the pause menu.
+    public int ClosedFrame { get; private set; } = -1;
+
     public void Open(CardData card)
     {
         if (card == null || overlay == null || bigCard == null) return;
@@ -44,6 +47,7 @@ public class CardZoom : MonoBehaviour
 
     public void Close()
     {
+        if (IsOpen) ClosedFrame = Time.frameCount;
         if (overlay != null) overlay.SetActive(false);
     }
 }

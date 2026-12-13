@@ -165,11 +165,13 @@ public partial class QuakerPlay : MonoBehaviour
         if (menuScene) ShowStartMenu();   // Menu.unity: the start menu over the self-building tower
         else ShowSetup();                 // Play.unity: straight to player setup
         if (!menuScene) StartVideoShot();   // Sprint 4 recording scenes only (QuakerPlay.Video.cs)
+        BuildPauseMenu();   // game scenes only (QuakerPlay.Pause.cs)
     }
 
     void OnDestroy()
     {
         Physics.gravity = originalGravity;
+        if (Paused) Resume();   // never leave the next scene frozen or muted
     }
 
     // ---------------- World ----------------
@@ -729,6 +731,7 @@ public partial class QuakerPlay : MonoBehaviour
 
     void Update()
     {
+        if (UpdatePause()) return;   // paused: nothing moves and no input reaches the game (QuakerPlay.Pause.cs)
         UpdateCamera();
         if (sprint1) UpdateTowerPanel();   // Sprint 1, backlog items 13 and 14 (QuakerPlay.Sprint1.cs)
         bool waitingForReady = UpdateTurnUI();   // events 3 and 14: the player clicks Ready first
